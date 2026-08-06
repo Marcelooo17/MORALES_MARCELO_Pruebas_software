@@ -67,20 +67,13 @@ class TestCart(unittest.TestCase):
     def test_cart_get_total_with_mock_inventory(self):
         """
         Prueba unitaria crucial: Calcular el total del carrito usando un MOCK de Inventario.
-        
-        ¿Por qué es una prueba unitaria?
-        Porque estamos aislando la clase Cart. No usamos la base de datos ni el código real
-        de la clase Inventory. Simulamos el comportamiento de Inventory.get_price.
         """
-        # 1. Crear el carrito e ingresar ítems
         cart = Cart()
         cart.add_item("111-222", 2)
         cart.add_item("333-444", 1)
 
-        # 2. Crear un objeto Mock de la clase Inventory
         mock_inventory = Mock()
         
-        # 3. Definir lo que retornará el método get_price cuando sea llamado
         def mock_get_price(isbn):
             if isbn == "111-222":
                 return 10.0
@@ -90,16 +83,24 @@ class TestCart(unittest.TestCase):
 
         mock_inventory.get_price.side_effect = mock_get_price
 
-        # 4. Ejecutar el método a probar
         total = cart.get_total(mock_inventory)
 
-        # 5. Verificar: (2 * $10.0) + (1 * $25.0) = $45.0
         self.assertEqual(total, 45.0)
-        
-        # Verificar que el mock fue llamado correctamente para cada ISBN
         mock_inventory.get_price.assert_any_call("111-222")
         mock_inventory.get_price.assert_any_call("333-444")
         self.assertEqual(mock_inventory.get_price.call_count, 2)
+
+    def test_cart_get_total_with_discount_coupon_using_mock(self):
+        """Prueba unitaria: Calcular el total del carrito con descuento usando MOCK."""
+        cart = Cart()
+        cart.add_item("123-456", 1)
+        cart.apply_coupon("DESCUENTO10")
+
+        mock_inventory = Mock()
+        mock_inventory.get_price.return_value = 10.0
+
+        total = cart.get_total(mock_inventory)
+        self.assertEqual(total, 9.0)
 
 
 if __name__ == '__main__':
